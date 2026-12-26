@@ -45,14 +45,14 @@ class FinancialTextEncoder:
         if not texts:
             return np.zeros((0, self.dimension), np.float32)
         items, owners = [], []
-        capacity = self.window - self.tokenizer.num_special_tokens_to_add(pair=False)
+        # 由分词器为每段添加特殊标记，保留末尾不足一个窗口的文本。
         for owner, text in enumerate(texts):
-            tokens = self.tokenizer.encode(
-                text, add_special_tokens=False, truncation=False, verbose=False)
-            for start in range(0, max(1, len(tokens)), capacity):
-                items.append(self.tokenizer.prepare_for_model(
-                    tokens[start:start + capacity], add_special_tokens=True,
-                    return_attention_mask=True, truncation=False))
+            windows = self.tokenizer(
+                text, max_length=self.window, truncation=True,
+                return_overflowing_tokens=True, return_attention_mask=True)
+            for i in range(len(windows["input_ids"])):
+                items.append({k: windows[k][i] for k in self.tokenizer.model_input_names
+                              if k in windows})
                 owners.append(owner)
         order = sorted(range(len(items)), key=lambda i: len(items[i]["input_ids"]))
         items = [items[i] for i in order]
