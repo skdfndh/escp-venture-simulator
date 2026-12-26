@@ -73,7 +73,7 @@ jobs:
         run: |
           docker run -d --name escp-ci --memory=6g --cpus=1 -p 127.0.0.1:8080:8080 -e COOKIE_SECURE=0 escp-ci:${{ github.sha }}
           python scripts/smoke_test.py http://127.0.0.1:8080 --storage sqlite
-          docker exec escp-ci python -m unittest test_hotpp_website -q
+          docker exec escp-ci python -m unittest test_hotpp_website test_text_encoders -q
           docker exec escp-ci python -c "import json,pathlib,sys; sys.path.insert(0,'/app/scripts'); from hotpp_website.live_worker import HotPPWorker; u=json.loads(pathlib.Path('/app/market-simulator/runtime/universe-v3.json').read_text()); w=HotPPWorker(); w.extend_histories(u['start']); cid=next(c['id'] for c in u['companies'] if c['id'] in w.histories.groups and not c.get('closed')); r=w.run(cid,u['start']); assert r['available'] and len(r['events'])==5 and 1 <= r['model_input_nodes'] <= 64; print('PASS: event prediction on CPU')"
       - name: Stop test container
         if: always()
