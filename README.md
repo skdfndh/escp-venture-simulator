@@ -1,6 +1,18 @@
 # ESCP 创投模拟器 2.0
 
-2.0 代码位于 `market-simulator/`，包含投资人端与企业端，并共用历史企业资料。
+在同一份历史企业资料上，投资人可以筛选项目、记录模拟投资，企业可以调整融资方案并比较不同情景下的后续路径。
+
+[使用手册](USER_MANUAL.md) · [本地运行](#运行-20) · [推荐模型接入](docs/sgl-recommendations.md) · [版本记录](VERSION_UPDATE.md)
+
+## 如何体验一次模拟
+
+1. 在投资人端选择投资方，查看它过去投过哪些企业，再从候选列表进入企业详情。
+2. 在企业端选定资料截止日，查看历史事件与未来一年预测，保存一份融资方案。
+3. 对照原路径与加入融资方案后的情景路径。核对时将截止日前的事实、模拟行动和后续实际事件分开记录。
+
+## 功能与数据边界
+
+两个工作台共用历史企业资料，应用代码位于 [market-simulator](market-simulator/)。
 
 - 投资人端：企业筛选、模拟投资、成本记账和账户资金图。
 - 投资方工作台：进入前必须从数据库浏览或搜索选择投资方；进入后自动展示 SGL/热门 Top10 和自己的历史投资知识图谱，身份保存在账户中，也可随时更换。CPU 推理与模型更新见 [推荐接入说明](docs/sgl-recommendations.md)。
@@ -31,4 +43,4 @@ Windows 本机快速启动：双击项目根目录的 `start-local.cmd`。它使
 
 Cloudflare 部署使用当前账号的默认地址 `https://escp-venture-simulator.<账号子域名>.workers.dev`，实际网址显示在 GitHub Actions 的 Summary 中，无需自定义域名或 DNS 区域。现有前端由 Workers Static Assets 托管，`/api/*` 转发到 Python Container。线上账户存档保存在 Durable Object SQLite 中，容器重建不会依赖本地存档文件恢复；本地运行仍使用 SQLite 文件。当前不需要另外部署 MySQL。
 
-根目录 Dockerfile 打包网站、匿名数据与固定版本预测模型。推送 `main` 后由 GitHub Actions 自动测试、构建和发布；部署成功需以 Actions 及线上验收为准。账号开通、权限、价格和操作步骤见 [Cloudflare 部署说明](docs/cloudflare-deployment.md)。
+根目录 Dockerfile 打包网站、匿名数据与固定版本预测模型。代码推送至 `main` 后由 GitHub Actions 验证构建，纯文档更新跳过。发布需在 `main` 上手动勾选 `publish`，通过全部验证和账号预检后才执行。账号开通、权限、价格和操作步骤见 [Cloudflare 部署说明](docs/cloudflare-deployment.md)。
