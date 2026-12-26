@@ -1,6 +1,6 @@
 # ESCP Cloudflare 部署
 
-更新日期：2026-09-28。部署分支：`main`。目标地址：`https://escp-venture-simulator.<账号子域名>.workers.dev`，实际网址见 GitHub Actions 的 Summary。
+更新日期：2026-12-27。部署分支：`main`。目标地址：`https://escp-venture-simulator.<账号子域名>.workers.dev`，实际网址见 GitHub Actions 的 Summary。
 
 ## 本次方案
 
@@ -19,7 +19,7 @@
 
 ## 已有部署问题
 
-检查了提交 `ffa1973` 对应的 [失败 Actions](https://github.com/Pineapple-F/escp-venture-simulator/actions/runs/36314088187)：Wrangler 最后报 `Unauthorized`。账号 ID 和 Token 已存在 GitHub Secrets 中，但存在并不代表拥有 Containers 发布权限。
+以下是原仓库的历史记录，当前仓库须独立核对凭据与权限。检查了提交 `ffa1973` 对应的 [失败 Actions](https://github.com/Pineapple-F/escp-venture-simulator/actions/runs/36314088187)：Wrangler 最后报 `Unauthorized`。账号 ID 和 Token 已存在 GitHub Secrets 中，但存在并不代表拥有 Containers 发布权限。
 
 旧部署还将所有静态文件经容器转发、空闲 24 小时后才休眠，并把用户存档留在临时文件系统。现在前端单独发布，API 才访问容器；空闲 10 分钟休眠，最多 1 个实例；模型按需加载。
 
@@ -27,9 +27,9 @@
 
 1. 登录 Cloudflare，选择项目所在账号，在 **Workers & Pages / Workers 订阅** 中开通 **Workers Paid（5 美元/月起）**。这是账号级 Workers 套餐，不是域名的 Pro 套餐，也不需要 Workers AI。付款前以结算页为准；部署脚本不会替你购买套餐。
 2. 创建或调整部署 API Token，限定到项目账号。需要账号级 **Workers Scripts: Edit、Containers: Edit、Account Settings: Read**，不需要为默认地址添加任何域名区域权限。有些 API 界面将 Edit 显示为 Write。不要使用 Global API Key。
-3. 打开 [GitHub Actions Secrets](https://github.com/Pineapple-F/escp-venture-simulator/settings/secrets/actions)，确认 `CLOUDFLARE_ACCOUNT_ID` 对应该账号，更新 `CLOUDFLARE_API_TOKEN`。无需把密钥发在对话里。现有 `DEEPSEEK_KEY` 不用于当前这套 Python 网站部署。
+3. 打开 [GitHub Actions Secrets](https://github.com/skdfndh/escp-venture-simulator/settings/secrets/actions)，确认 `CLOUDFLARE_ACCOUNT_ID` 对应该账号，更新 `CLOUDFLARE_API_TOKEN`。无需把密钥发在对话里。`DEEPSEEK_KEY` 不用于当前这套 Python 网站部署。
 4. 无需购买域名或添加区域。配置启用 `workers_dev`，预检脚本读取该账号现有子域名；仅当 Cloudflare 明确报告未注册时，自动注册 `escp-<账号哈希前12位>.workers.dev`，不更改已有子域名。默认域名规则见 [官方文档](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)。
-5. 推送 `main` 会自动验证并发布。也可在 [Actions](https://github.com/Pineapple-F/escp-venture-simulator/actions) 运行 **Verify and deploy ESCP**，选择 `main`，勾选 `publish`。其他分支不会发布；PR 只验证。Actions 的 Summary 会显示目标网址，只有容器任务完成线上验收才算部署成功。
+5. 代码推送到 `main` 或发起 PR 时只做验证。仅改 Markdown 或 `docs/` 时跳过自动运行。需要发布且已确认目标时，在 [Actions](https://github.com/skdfndh/escp-venture-simulator/actions) 手动运行 **Verify and deploy ESCP**，选择 `main` 并勾选默认关闭的 `publish`。验证、容器联调及 Cloudflare 预检全部通过后才会发布。最后核对 Summary 的网址和线上验收步骤。
 
 支付方式在 **Manage Account → Billing → Subscriptions** 中设置。官方支持银行卡、PayPal 等方式，具体可用选项以你的结算页为准；账单按美元计价，税费和换汇由结算页及支付机构决定。用量可以在 **Billing → Billable Usage** 查看，预算通知只提醒，不是自动停机或消费硬上限。参见 [账单与支付说明](https://developers.cloudflare.com/billing/) 和 [账单界面更新](https://developers.cloudflare.com/changelog/post/2026-05-21-modernised-billing-profile/)。
 
